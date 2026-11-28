@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <AssemblyName>SeaDoggo</AssemblyName>
+    <RootNamespace>SeaDoggo</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <ValheimPath>E:\SteamLibrary\steamapps\common\Valheim</ValheimPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx">
+      <HintPath>$(ValheimPath)\BepInEx\core\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(ValheimPath)\BepInEx\core\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="assembly_valheim">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\assembly_valheim.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AudioModule">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\UnityEngine.AudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestModule">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\UnityEngine.UnityWebRequestModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestAudioModule">
+      <HintPath>$(ValheimPath)\valheim_Data\Managed\UnityEngine.UnityWebRequestAudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="sounds\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+  </Target>
+  
+  <Target Name="PackageModZip" AfterTargets="Build">
+  <PropertyGroup>
+    <ZipBaseName>$(MSBuildProjectName.Replace(' ', ''))</ZipBaseName>
+    <StagingDir>$(IntermediateOutputPath)ZipStaging\</StagingDir>
+    <OutputZip>$(MSBuildProjectDirectory)\$(ZipBaseName).zip</OutputZip>
+  </PropertyGroup>
+
+  <RemoveDir Directories="$(StagingDir)" />
+  <MakeDir Directories="$(StagingDir)" />
+
+  <ItemGroup>
+    <RootFilesToPackage Include="$(TargetPath)" />
+    <RootFilesToPackage Include="$(MSBuildProjectDirectory)\icon.png" />
+    <RootFilesToPackage Include="$(MSBuildProjectDirectory)\manifest.json" />
+    <RootFilesToPackage Include="$(MSBuildProjectDirectory)\README.md" />
+    
+    <SoundFilesToPackage Include="$(MSBuildProjectDirectory)\sounds\**\*" />
+  </ItemGroup>
+
+  <Copy SourceFiles="@(RootFilesToPackage)" DestinationFolder="$(StagingDir)" />
+  <Copy SourceFiles="@(SoundFilesToPackage)" DestinationFolder="$(StagingDir)sounds\%(RecursiveDir)" />
+
+  <ZipDirectory SourceDirectory="$(StagingDir)" DestinationFile="$(OutputZip)" Overwrite="true" />
+  <RemoveDir Directories="$(StagingDir)" />
+</Target>
+
+
+</Project>
